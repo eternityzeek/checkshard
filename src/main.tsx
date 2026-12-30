@@ -7,22 +7,25 @@ import { pages } from './app/pages'
 import Dashboard from './features/Dashboard'
 import NewAudit from './features/NewAudit'
 import Settings from './features/Settings'
+import Pages from './features/Pages'
+import { CrawlProvider } from './features/crawl'
 import EmptyPage from './features/EmptyPage'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <CrawlProvider><BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="new" element={<NewAudit />} />
           <Route path="settings" element={<Settings />} />
-          {pages.filter((p) => p.empty).map((p) => (
+          <Route path="pages" element={<Pages />} />
+          {pages.filter((p) => p.empty && p.path !== '/pages').map((p) => (
             <Route key={p.path} path={p.path} element={<EmptyPage title={p.label} text={p.empty!} />} />
           ))}
           <Route path="*" element={<EmptyPage title="Page not found" text="Check the address, or pick a page from the menu." />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </BrowserRouter></CrawlProvider>
   </StrictMode>,
 )

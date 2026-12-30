@@ -34,7 +34,7 @@ export default function Dashboard() {
 
       <section>
         <h2 className="text-lg font-semibold">Recent audits</h2>
-        <p className="mt-2 text-muted">No audits yet. Auditing arrives with the crawler in the next phase.</p>
+        <p className="mt-2 text-muted">No audits yet. Audit history isn’t saved yet.</p>
         <Link to="/new" className="mt-3 inline-block text-accent underline">Start a new audit</Link>
       </section>
     </div>
