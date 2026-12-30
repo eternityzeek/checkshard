@@ -9,6 +9,8 @@ import NewAudit from './features/NewAudit'
 import Settings from './features/Settings'
 import Pages from './features/Pages'
 import Issues from './features/Issues'
+import Overview from './features/Overview'
+import Structure from './features/Structure'
 import { CrawlProvider } from './features/crawl'
 import EmptyPage from './features/EmptyPage'
 
@@ -23,7 +25,10 @@ createRoot(document.getElementById('root')!).render(
           <Route path="pages" element={<Pages />} />
           <Route path="on-page" element={<Issues key="on-page" title="On-page SEO" categories={['onpage', 'metadata']} />} />
           <Route path="technical" element={<Issues key="technical" title="Technical SEO" categories={['technical']} />} />
-          {pages.filter((p) => p.empty && !['/pages', '/on-page', '/technical'].includes(p.path)).map((p) => (
+          <Route path="overview" element={<Overview />} />
+          <Route path="structure" element={<Structure />} />
+          <Route path="recommendations" element={<Issues key="rec" title="Recommendations" categories={['technical', 'onpage', 'metadata', 'structure']} />} />
+          {pages.filter((p) => p.empty && !['/pages', '/on-page', '/technical', '/overview', '/structure', '/recommendations'].includes(p.path)).map((p) => (
             <Route key={p.path} path={p.path} element={<EmptyPage title={p.label} text={p.empty!} />} />
           ))}
           <Route path="*" element={<EmptyPage title="Page not found" text="Check the address, or pick a page from the menu." />} />

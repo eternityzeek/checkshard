@@ -1,6 +1,9 @@
 import { Info } from 'lucide-react'
 import { Link } from 'react-router'
 import UrlForm from '../components/UrlForm'
+import { useCrawl } from './crawl'
+import { analyze } from '../engine/rules'
+import { score } from '../engine/score'
 
 const stats = [
   { label: 'Audits saved', value: '0', tip: 'Audits stored in this browser.' },
@@ -9,6 +12,10 @@ const stats = [
 ]
 
 export default function Dashboard() {
+  const { results, facts, status } = useCrawl()
+  const issues = facts && status !== 'running' ? analyze(results, facts) : []
+  const audit = issues.length || status === 'done' ? score(results, issues) : null
+  const live = audit ? [null, audit.overall, issues.filter((x) => x.severity === 'Critical').length] : []
   return (
     <div className="space-y-10">
       <section className="shard border border-line bg-surface p-6 sm:p-10">
@@ -27,14 +34,14 @@ export default function Dashboard() {
                 <span id={`tip-${i}`} role="tooltip" className="invisible absolute top-6 right-0 z-10 w-52 rounded-md border border-line bg-surface p-2 text-xs text-text group-focus-within:visible group-hover:visible sm:right-auto sm:left-0">{s.tip}</span>
               </span>
             </dt>
-            <dd className="mt-1 font-display text-2xl">{s.value}</dd>
+            <dd className="mt-1 font-display text-2xl">{live[i] ?? s.value}</dd>
           </div>
         ))}
       </dl>
 
       <section>
         <h2 className="text-lg font-semibold">Recent audits</h2>
-        <p className="mt-2 text-muted">No audits yet. Audit history isn’t saved yet.</p>
+        <p className="mt-2 text-muted">{results.length ? 'The scores above are from your current audit. It is lost on refresh until saving is added.' : 'No audits yet.'}</p>
         <Link to="/new" className="mt-3 inline-block text-accent underline">Start a new audit</Link>
       </section>
     </div>

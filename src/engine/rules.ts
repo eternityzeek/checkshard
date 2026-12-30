@@ -1,7 +1,8 @@
 import type { PageResult } from '../../shared/types'
+import { linkGraph } from './structure'
 
 export type Severity = 'Critical' | 'High' | 'Medium' | 'Low'
-export type Category = 'onpage' | 'metadata' | 'technical'
+export type Category = 'onpage' | 'metadata' | 'technical' | 'structure'
 export interface SiteFacts { robotsStatus: number; sitemapCount: number }
 
 // [category, severity, informational, name, why it matters, suggested fix]
@@ -31,6 +32,8 @@ const RULES = {
   missingAlt: ['onpage', 'Medium', false, 'Images without alt attributes', 'Screen readers and image search lack context.', 'Describe each image; use alt="" if decorative.'],
   thin: ['onpage', 'Medium', true, 'Under 200 words', 'The page may not answer the visitor’s question.', 'Expand it if the topic needs more.'],
   urlShape: ['onpage', 'Low', true, 'Hard-to-read URL', 'Capitals, underscores or long paths are error-prone.', 'Prefer short, lowercase, hyphenated paths.'],
+  orphan: ['structure', 'Medium', false, 'No internal links from crawled pages', 'Visitors and crawlers may not find it.', 'Link to it from a relevant page.'],
+  fewLinks: ['structure', 'Low', false, 'Only one internal link', 'The page looks unimportant and is easy to lose.', 'Add links from related pages.'],
 } as const
 
 export type RuleId = keyof typeof RULES
@@ -98,6 +101,10 @@ export function analyze(results: PageResult[], site: SiteFacts): Issue[] {
     if (d.missingAlt) add('missingAlt', url, `${d.missingAlt} of ${d.images} images`)
     if (d.words < 200) add('thin', url, `${d.words} words`)
   }
+  const graph = linkGraph(results)
+  graph.urls.forEach((u, i) => {
+    if (u !== root && graph.incoming[i] < 2) add(graph.incoming[i] ? 'fewLinks' : 'orphan', u)
+  })
   for (const [rule, map] of [['dupTitle', titles], ['dupDescription', descriptions]] as const)
     for (const [value, urls] of map) if (urls.length > 1) urls.forEach((u) => add(rule, u, value))
   return issues

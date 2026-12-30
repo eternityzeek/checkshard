@@ -31,7 +31,7 @@ export default function UrlForm({ initial = '' }: { initial?: string }) {
         <input id="url" value={value} onChange={(e) => setValue(e.target.value)} placeholder="example.com" inputMode="url"
           aria-invalid={!!error} aria-describedby={error ? 'url-error' : undefined}
           className="min-w-0 flex-1 rounded-md border border-line bg-bg px-4 py-3" />
-        <button className="rounded-md bg-accent px-6 py-3 font-semibold text-on-accent hover:opacity-90">Check address</button>
+        <button className="rounded-md bg-accent px-6 py-3 font-semibold text-on-accent hover:opacity-90">Continue</button>
       </div>
       {error && <p id="url-error" role="alert" className="mt-2 text-sm text-violet">{error}</p>}
     </form>
