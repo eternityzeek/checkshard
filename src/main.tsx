@@ -8,6 +8,7 @@ import Dashboard from './features/Dashboard'
 import NewAudit from './features/NewAudit'
 import Settings from './features/Settings'
 import Pages from './features/Pages'
+import Issues from './features/Issues'
 import { CrawlProvider } from './features/crawl'
 import EmptyPage from './features/EmptyPage'
 
@@ -20,7 +21,9 @@ createRoot(document.getElementById('root')!).render(
           <Route path="new" element={<NewAudit />} />
           <Route path="settings" element={<Settings />} />
           <Route path="pages" element={<Pages />} />
-          {pages.filter((p) => p.empty && p.path !== '/pages').map((p) => (
+          <Route path="on-page" element={<Issues key="on-page" title="On-page SEO" categories={['onpage', 'metadata']} />} />
+          <Route path="technical" element={<Issues key="technical" title="Technical SEO" categories={['technical']} />} />
+          {pages.filter((p) => p.empty && !['/pages', '/on-page', '/technical'].includes(p.path)).map((p) => (
             <Route key={p.path} path={p.path} element={<EmptyPage title={p.label} text={p.empty!} />} />
           ))}
           <Route path="*" element={<EmptyPage title="Page not found" text="Check the address, or pick a page from the menu." />} />

@@ -1,6 +1,7 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
 import robotsParser from 'robots-parser'
 import { siteKey, type PageResult, type RobotsResult } from '../../shared/types'
+import type { SiteFacts } from '../engine/rules'
 
 async function get<T>(path: string, params: Record<string, string>, signal: AbortSignal): Promise<T> {
   const res = await fetch(`${path}?${new URLSearchParams(params)}`, { signal })
@@ -14,19 +15,21 @@ function useCrawler() {
   const [status, setStatus] = useState<'idle' | 'running' | 'done' | 'cancelled' | 'error'>('idle')
   const [message, setMessage] = useState('')
   const [limit, setLimit] = useState(20)
+  const [facts, setFacts] = useState<SiteFacts | null>(null)
   const controller = useRef<AbortController | null>(null)
 
   async function start(startUrl: string, max: number) {
     controller.current?.abort()
     const ctl = (controller.current = new AbortController())
     const { signal } = ctl
-    setResults([]); setMessage(''); setStatus('running'); setLimit(max)
+    setFacts(null); setResults([]); setMessage(''); setStatus('running'); setLimit(max)
     try {
       // Resolve the start page first, so redirects to www or another domain set the site.
       const first = await get<PageResult>('/api/page', { url: startUrl }, signal)
       if (first.error) throw new Error(first.error)
       const info = await get<RobotsResult>('/api/robots', { url: first.finalUrl }, signal)
       if (info.robotsStatus >= 500) throw new Error('robots.txt returned a server error, so the crawl was not started.')
+      setFacts({ robotsStatus: info.robotsStatus, sitemapCount: info.sitemapUrls.length })
       const rules = robotsParser(`${info.origin}/robots.txt`, info.robots)
       const allowed = (u: string) => rules.isAllowed(u, 'CheckShardBot') !== false
       if (!allowed(first.finalUrl)) throw new Error('robots.txt does not allow crawling this address.')
@@ -75,7 +78,7 @@ function useCrawler() {
       setMessage(e instanceof Error ? e.message : 'The audit failed.'); setStatus('error')
     }
   }
-  return { results, status, message, limit, start, cancel: () => controller.current?.abort() }
+  return { results, facts, status, message, limit, start, cancel: () => controller.current?.abort() }
 }
 
 const Context = createContext<ReturnType<typeof useCrawler> | null>(null)
