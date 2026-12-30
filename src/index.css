@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  --bg:#0a1228; --surface:#111c38; --line:#223156; --text:#e8eefc; --muted:#9aa9c9;
+  --accent:#22d3ee; --on-accent:#06202a; --violet:#a78bfa; color-scheme:dark;
+}
+:root[data-theme="light"] {
+  --bg:#f3f6fc; --surface:#ffffff; --line:#d6deee; --text:#101a33; --muted:#52607f;
+  --accent:#0e7490; --on-accent:#ffffff; --violet:#6d28d9; color-scheme:light;
+}
+@theme inline {
+  --color-bg:var(--bg); --color-surface:var(--surface); --color-line:var(--line);
+  --color-text:var(--text); --color-muted:var(--muted); --color-accent:var(--accent);
+  --color-on-accent:var(--on-accent); --color-violet:var(--violet);
+  --font-sans:"IBM Plex Sans",system-ui,sans-serif; --font-display:"Sora",system-ui,sans-serif;
+}
+body { background:var(--bg); color:var(--text); font-family:var(--font-sans); }
+h1,h2 { font-family:var(--font-display); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.shard { clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%); }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
