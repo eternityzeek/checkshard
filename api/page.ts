@@ -1,9 +1,10 @@
-import { crossSite, reply, safeFetch } from '../server/safeFetch.js'
+import { crossSite, limited, reply, safeFetch } from '../server/safeFetch.js'
 import { parse } from '../server/parse.js'
 import { siteKey } from '../shared/types.js'
 
 export async function GET(request: Request) {
   if (crossSite(request)) return reply(request, { error: 'Forbidden' }, 403)
+  if (limited(request)) return reply(request, { error: 'Too many requests. Wait a minute and try again.' }, 429)
   const params = new URL(request.url).searchParams
   const url = params.get('url') ?? ''
   const site = params.get('site') || undefined

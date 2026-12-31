@@ -1,9 +1,10 @@
 import { load } from 'cheerio'
-import { crossSite, reply, safeFetch } from '../server/safeFetch.js'
+import { crossSite, limited, reply, safeFetch } from '../server/safeFetch.js'
 import { siteKey } from '../shared/types.js'
 
 export async function GET(request: Request) {
   if (crossSite(request)) return reply(request, { error: 'Forbidden' }, 403)
+  if (limited(request)) return reply(request, { error: 'Too many requests. Wait a minute and try again.' }, 429)
   try {
     const origin = new URL(new URL(request.url).searchParams.get('url') ?? '').origin
     const res = await safeFetch(`${origin}/robots.txt`)

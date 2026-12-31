@@ -1,24 +1,29 @@
 # CheckShard
 
-A rule-based SEO audit and website intelligence web app built with free tools.
+A rule-based SEO audit and website intelligence app. No paid services, AI APIs or accounts.
 
-**Status:** Phase 1 of 6 (setup, design system, navigation, dashboard). It does not crawl or audit sites yet.
+## Features
+- Crawls up to 50 same-site pages, following robots.txt and crawl delay, with progress and cancel
+- On-page, metadata, technical and structure checks with fixes
+- Transparent health score (not a Google ranking measure)
+- Internal link graph, PDF and CSV export, history in the browser, dark and light themes
 
-## Run locally
-Requires Node.js 20 or newer.
+## Run
+Requires a current Node.js LTS.
 
     npm install
     npm run dev
-
-`npm run build` type-checks and builds into `dist/`.
+    npm test
+    npm run build
 
 ## Deploy
-Import the GitHub repository into Vercel and choose the Vite preset.
+Import the repository into Vercel with the Vite preset. Then add a Firewall rate limit rule for paths starting `/api/`.
 
-## Roadmap
-1. Setup and interface (current)
-2. Crawler and HTML parsing
-3. SEO rules engine
-4. Scoring, recommendations, charts
-5. PDF/CSV export, history, settings
-6. Testing, security review, documentation
+## Limitations
+- JavaScript is not executed, so script-rendered content is not seen
+- Link counts cover crawled pages only
+- JSON-LD is detected, not validated
+- PDF fonts do not support Bengali and other non-Latin scripts
+- History stays in one browser
+
+See [architecture and security](docs/ARCHITECTURE.md).
