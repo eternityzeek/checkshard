@@ -27,3 +27,6 @@ Import the repository into Vercel with the Vite preset. Then add a Firewall rate
 - History stays in one browser
 
 See [architecture and security](docs/ARCHITECTURE.md).
+
+## Author
+Made by [Ahom Jawadur Rahman](https://eternityzeek.github.io/). All rights reserved; see [LICENSE](LICENSE).

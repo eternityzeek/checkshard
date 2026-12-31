@@ -22,7 +22,7 @@ export default function Structure() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Site structure</h1>
-      <p className="text-sm text-muted">{graph.urls.length} pages, {graph.edges.length} internal links between them. Bigger dots receive more links; violet dots receive one or none. Hover a dot for its address.</p>
+      <p className="text-sm text-muted">{graph.urls.length} pages, {graph.edges.length} internal links between them. Bigger dots receive more links; red dots receive one or none. Hover a dot for its address.</p>
       <svg viewBox={`${-reach} ${-reach} ${reach * 2} ${reach * 2}`} className="max-h-[36rem] w-full rounded-md border border-line bg-surface" role="img" aria-label="Internal link graph. The table below lists the same link counts.">
         {graph.edges.map(([a, b]) => <line key={`${a}-${b}`} x1={graph.nodes[a].x} y1={graph.nodes[a].y} x2={graph.nodes[b].x} y2={graph.nodes[b].y} stroke="var(--muted)" strokeOpacity={0.15} />)}
         {graph.nodes.map((n, i) => (

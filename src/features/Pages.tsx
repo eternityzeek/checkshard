@@ -14,7 +14,7 @@ export default function Pages() {
             {results.map((p) => (
               <tr key={p.url} className="border-t border-line align-top">
                 <td className="max-w-xs p-3 break-all">{p.url}</td>
-                <td className="p-3">{p.status || p.error}</td>
+                <td className="p-3"><span className={`pill ${p.status === 200 ? 'good' : 'bad'}`}>{p.status || p.error}</span></td>
                 <td className="p-3">{p.redirects.length}</td>
                 <td className="p-3">{p.data ? p.data.title || 'Missing' : 'Not parsed'}</td>
                 <td className="p-3">{p.data?.words}</td>

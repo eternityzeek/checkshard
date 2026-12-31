@@ -13,6 +13,7 @@ export function parse(html: string, base: string, xRobots: string): PageData {
       const u = new URL($(e).attr('href')!, baseHref)
       if (!['http:', 'https:'].includes(u.protocol)) return
       u.hash = ''
+      if (u.pathname.startsWith('/cdn-cgi/')) return // Cloudflare helper links, not real pages
       if (siteKey(u.href) === siteKey(base)) links.add(u.href)
       else externalLinks++
     } catch { /* invalid href */ }

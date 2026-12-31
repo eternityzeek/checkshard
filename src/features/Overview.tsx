@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { analyze } from '../engine/rules'
 import { categoryNames, score } from '../engine/score'
 import { useCrawl } from './crawl'
@@ -22,7 +22,7 @@ export default function Overview() {
         {[{ name: 'Overall', value: audit.overall }, ...audit.categories.map((c) => ({ name: categoryNames[c.id], value: c.value }))].map((s) => (
           <div key={s.name} className="rounded-md border border-line bg-surface p-4">
             <div className="text-sm text-muted">{s.name}</div>
-            <div className="font-display text-3xl">{s.value}</div>
+            <div className={`ring ${s.value >= 80 ? 'good' : s.value >= 50 ? 'mid' : 'bad'}`} style={{ ['--v' as string]: s.value }}><span>{s.value}</span></div>
           </div>
         ))}
       </div>
@@ -33,7 +33,7 @@ export default function Overview() {
             <XAxis dataKey="name" stroke="var(--muted)" />
             <YAxis allowDecimals={false} stroke="var(--muted)" />
             <Tooltip cursor={false} contentStyle={{ background: 'var(--surface)', borderColor: 'var(--line)' }} />
-            <Bar dataKey="count" fill="var(--accent)" />
+            <Bar dataKey="count" radius={[10, 10, 0, 0]}>{bySeverity.map((b) => <Cell key={b.name} fill={`var(--${b.name.toLowerCase()})`} />)}</Bar>
           </BarChart>
         </ResponsiveContainer>
       </section>

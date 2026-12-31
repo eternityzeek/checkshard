@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { pages } from './pages'
+import Logo from '../components/Logo'
+import Footer from '../components/Footer'
 import { useTheme } from './theme'
 
 export default function Layout() {
@@ -18,13 +20,11 @@ export default function Layout() {
 
   const iconButton = 'rounded-md border border-line p-2 text-muted hover:text-text'
   return (
-    <div className="min-h-screen lg:pl-60">
+    <div className="flex min-h-screen flex-col lg:pl-60">
       <aside className={`fixed inset-y-0 left-0 z-20 w-60 border-r border-line bg-surface p-4 transition-all lg:visible lg:translate-x-0 ${open ? 'visible translate-x-0' : 'invisible -translate-x-full'}`}>
         <div className="mb-8 flex items-center justify-between">
           <span className="flex items-center gap-2 font-display text-lg font-bold">
-            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-              <path d="M4 1h10l4 8-9 12-7-11z" fill="var(--accent)" /><path d="M14 1l4 8-9 12z" fill="var(--violet)" />
-            </svg>
+            <Logo />
             CheckShard
           </span>
           <button className={`${iconButton} lg:hidden`} onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
@@ -45,7 +45,10 @@ export default function Layout() {
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         </button>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8"><Outlet context={{ theme, toggle }} /></main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8"><div key={pathname}>
+          <Outlet context={{ theme, toggle }} />
+        </div></main>
+      <Footer />
     </div>
   )
 }
