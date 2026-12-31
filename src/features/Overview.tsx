@@ -4,6 +4,7 @@ import { analyze } from '../engine/rules'
 import { categoryNames, score } from '../engine/score'
 import { useCrawl } from './crawl'
 import EmptyPage from './EmptyPage'
+import ExportButtons from './ExportButtons'
 
 export default function Overview() {
   const { results, facts, status } = useCrawl()
@@ -16,6 +17,7 @@ export default function Overview() {
     <div className="space-y-8">
       <h1 className="text-2xl font-bold">Audit overview</h1>
       <p className="text-sm break-all text-muted">{results[0].finalUrl} · {results.length} addresses{status === 'cancelled' && ' · partial (cancelled)'}</p>
+      <ExportButtons />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {[{ name: 'Overall', value: audit.overall }, ...audit.categories.map((c) => ({ name: categoryNames[c.id], value: c.value }))].map((s) => (
           <div key={s.name} className="rounded-md border border-line bg-surface p-4">

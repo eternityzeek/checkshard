@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import UrlForm, { normalizeUrl } from '../components/UrlForm'
 import { useCrawl } from './crawl'
+import { getLimit } from '../storage/prefs'
 
 export default function NewAudit() {
   const [params] = useSearchParams()
   const url = normalizeUrl(params.get('url') ?? '')
   const { results, status, message, limit, start, cancel } = useCrawl()
-  const [max, setMax] = useState(20)
+  const [max, setMax] = useState(getLimit)
   const running = status === 'running'
   return (
     <div className="max-w-2xl space-y-6">

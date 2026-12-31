@@ -13,6 +13,8 @@
     "cheerio": "^1.2.0",
     "d3-force": "^3.0.1",
     "ipaddr.js": "^2.2.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

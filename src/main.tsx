@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import './index.css'
@@ -9,8 +9,8 @@ import NewAudit from './features/NewAudit'
 import Settings from './features/Settings'
 import Pages from './features/Pages'
 import Issues from './features/Issues'
-import Overview from './features/Overview'
-import Structure from './features/Structure'
+const Overview = lazy(() => import('./features/Overview'))
+const Structure = lazy(() => import('./features/Structure'))
 import { CrawlProvider } from './features/crawl'
 import EmptyPage from './features/EmptyPage'
 
@@ -25,8 +25,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="pages" element={<Pages />} />
           <Route path="on-page" element={<Issues key="on-page" title="On-page SEO" categories={['onpage', 'metadata']} />} />
           <Route path="technical" element={<Issues key="technical" title="Technical SEO" categories={['technical']} />} />
-          <Route path="overview" element={<Overview />} />
-          <Route path="structure" element={<Structure />} />
+          <Route path="overview" element={<Suspense fallback={<p>Loading…</p>}><Overview /></Suspense>} />
+          <Route path="structure" element={<Suspense fallback={<p>Loading…</p>}><Structure /></Suspense>} />
           <Route path="recommendations" element={<Issues key="rec" title="Recommendations" categories={['technical', 'onpage', 'metadata', 'structure']} />} />
           {pages.filter((p) => p.empty && !['/pages', '/on-page', '/technical', '/overview', '/structure', '/recommendations'].includes(p.path)).map((p) => (
             <Route key={p.path} path={p.path} element={<EmptyPage title={p.label} text={p.empty!} />} />

@@ -1,7 +1,10 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import robotsParser from 'robots-parser'
 import { siteKey, type PageResult, type RobotsResult } from '../../shared/types'
 import type { SiteFacts } from '../engine/rules'
+import { analyze } from '../engine/rules'
+import { score } from '../engine/score'
+import { saveAudit, type AuditRecord } from '../storage/history'
 
 async function get<T>(path: string, params: Record<string, string>, signal: AbortSignal): Promise<T> {
   const res = await fetch(`${path}?${new URLSearchParams(params)}`, { signal })
@@ -17,12 +20,34 @@ function useCrawler() {
   const [limit, setLimit] = useState(20)
   const [facts, setFacts] = useState<SiteFacts | null>(null)
   const controller = useRef<AbortController | null>(null)
+  const [date, setDate] = useState(new Date())
+  const fresh = useRef(false)
+
+  useEffect(() => {
+    if (!fresh.current || !facts || !results.length || (status !== 'done' && status !== 'cancelled')) return
+    fresh.current = false
+    const issues = analyze(results, facts)
+    saveAudit({
+      id: crypto.randomUUID(), date: date.toISOString(), url: results[0].finalUrl, partial: status === 'cancelled',
+      score: score(results, issues)?.overall ?? null,
+      counts: ['Critical', 'High', 'Medium', 'Low'].map((s) => issues.filter((i) => i.severity === s).length),
+      results, facts,
+    }).catch(() => setMessage('This audit could not be saved in your browser.'))
+  }, [status, results, facts, date])
+
+  function load(audit: AuditRecord) {
+    controller.current?.abort()
+    controller.current = null
+    fresh.current = false
+    setResults(audit.results); setFacts(audit.facts); setDate(new Date(audit.date)); setMessage('')
+    setLimit(audit.results.length); setStatus(audit.partial ? 'cancelled' : 'done')
+  }
 
   async function start(startUrl: string, max: number) {
     controller.current?.abort()
     const ctl = (controller.current = new AbortController())
     const { signal } = ctl
-    setFacts(null); setResults([]); setMessage(''); setStatus('running'); setLimit(max)
+    fresh.current = true; setDate(new Date()); setFacts(null); setResults([]); setMessage(''); setStatus('running'); setLimit(max)
     try {
       // Resolve the start page first, so redirects to www or another domain set the site.
       const first = await get<PageResult>('/api/page', { url: startUrl }, signal)
@@ -78,7 +103,7 @@ function useCrawler() {
       setMessage(e instanceof Error ? e.message : 'The audit failed.'); setStatus('error')
     }
   }
-  return { results, facts, status, message, limit, start, cancel: () => controller.current?.abort() }
+  return { load, date, results, facts, status, message, limit, start, cancel: () => controller.current?.abort() }
 }
 
 const Context = createContext<ReturnType<typeof useCrawler> | null>(null)
